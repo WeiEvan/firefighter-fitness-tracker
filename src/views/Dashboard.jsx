@@ -1,5 +1,7 @@
-import { Link } from 'react-router-dom'
-import { useData } from '../App.jsx'
+'use client'
+
+import Link from 'next/link'
+import { useData } from '../components/AppShell.jsx'
 import { EXERCISES, exerciseStats, formatDate, formatValue, trainingFocus } from '../lib/exercises.js'
 import ExerciseChart from '../components/ExerciseChart.jsx'
 
@@ -33,7 +35,7 @@ function FocusCard({ focus }) {
           No results yet for {focus.stats.map((s) => s.ex.name).join(', ')}. Log one so the app can compare
           it with your target.
         </p>
-        <Link className="btn primary" to={`/log?exercise=${focus.stats[0].ex.id}`}>Log {focus.stats[0].ex.name.toLowerCase()}</Link>
+        <Link className="btn primary" href={`/log?exercise=${focus.stats[0].ex.id}`}>Log {focus.stats[0].ex.name.toLowerCase()}</Link>
       </div>
     )
   }
@@ -43,7 +45,7 @@ function FocusCard({ focus }) {
         <div className="eyebrow">Training focus</div>
         <h2>Every target met 🎉</h2>
         <p className="muted">Your latest results meet all four targets. Consider raising a goal to keep progressing.</p>
-        <Link className="btn" to="/goals">Adjust goals</Link>
+        <Link className="btn" href="/goals">Adjust goals</Link>
       </div>
     )
   }
@@ -88,7 +90,7 @@ export default function Dashboard() {
               : `${results.length} results logged · ${met} of ${stats.length} targets met`}
           </p>
         </div>
-        <Link className="btn primary hide-sm" to="/log">+ Log result</Link>
+        <Link className="btn primary hide-sm" href="/log">+ Log result</Link>
       </div>
 
       <FocusCard focus={focus} />
@@ -110,7 +112,7 @@ export default function Dashboard() {
               {s.count === 0 ? (
                 <div className="ex-empty">
                   <p className="muted">No results yet. Target: {s.target ? formatValue(s.target, s.ex.unit) : '—'}</p>
-                  <Link className="btn small" to={`/log?exercise=${s.ex.id}`}>Log first result</Link>
+                  <Link className="btn small" href={`/log?exercise=${s.ex.id}`}>Log first result</Link>
                 </div>
               ) : (
                 <>

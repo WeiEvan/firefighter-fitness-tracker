@@ -1,11 +1,10 @@
+'use client'
+
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { HashRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { api, isDemo } from './lib/api.js'
-import AuthPage from './pages/AuthPage.jsx'
-import Dashboard from './pages/Dashboard.jsx'
-import LogResult from './pages/LogResult.jsx'
-import History from './pages/History.jsx'
-import Goals from './pages/Goals.jsx'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import { api, isDemo } from '../lib/api.js'
+import AuthPage from '../views/AuthPage.jsx'
 
 const DataContext = createContext(null)
 export const useData = () => useContext(DataContext)
@@ -60,36 +59,46 @@ function DataProvider({ children }) {
 }
 
 const NAV = [
-  { to: '/', label: 'Dashboard', icon: '▦' },
-  { to: '/log', label: 'Log', icon: '+' },
-  { to: '/history', label: 'History', icon: '☰' },
-  { to: '/goals', label: 'Goals', icon: '◎' },
+  { href: '/', label: 'Dashboard', icon: '▦' },
+  { href: '/log', label: 'Log', icon: '+' },
+  { href: '/history', label: 'History', icon: '☰' },
+  { href: '/goals', label: 'Goals', icon: '◎' },
 ]
 
-function Shell() {
-  const { user, profile, goals, loading, error } = useData()
-  const location = useLocation()
+function NavLinks({ pathname, withIcons }) {
+  return NAV.map((n) => (
+    <Link key={n.href} href={n.href} className={pathname === n.href ? 'active' : ''} aria-current={pathname === n.href ? 'page' : undefined}>
+      {withIcons && <span className="nav-icon" aria-hidden="true">{n.icon}</span>}
+      {n.label}
+    </Link>
+  ))
+}
 
-  if (user === undefined || (user && loading)) {
+function Shell({ children }) {
+  const { user, profile, goals, loading, error } = useData()
+  const pathname = usePathname()
+  const router = useRouter()
+  const needsSetup = Boolean(user) && !loading && (!profile || goals.length === 0)
+
+  // New users set a name and targets first.
+  useEffect(() => {
+    if (needsSetup && pathname !== '/goals') router.replace('/goals')
+  }, [needsSetup, pathname, router])
+
+  if (user === undefined || loading || (needsSetup && pathname !== '/goals')) {
     return <div className="center-screen"><div className="spinner" aria-label="Loading" /></div>
   }
   if (!user) return <AuthPage />
-
-  // New users set a name and targets first.
-  const needsSetup = !profile || goals.length === 0
-  if (needsSetup && location.pathname !== '/goals') return <Navigate to="/goals" replace />
 
   return (
     <div className="app">
       <header className="topbar">
         <div className="brand">
-          <img src="favicon.svg" alt="" width="28" height="28" />
+          <img src="/favicon.svg" alt="" width="28" height="28" />
           <span>Firefighter Fitness Tracker</span>
         </div>
         <nav className="topnav" aria-label="Main">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end>{n.label}</NavLink>
-          ))}
+          <NavLinks pathname={pathname} />
         </nav>
         <div className="account">
           {profile && <span className="muted hide-sm">{profile.display_name}</span>}
@@ -105,13 +114,7 @@ function Shell() {
       {error && <div className="alert error" role="alert">Couldn’t load your data: {error}</div>}
 
       <main className="content">
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/log" element={<LogResult />} />
-          <Route path="/history" element={<History />} />
-          <Route path="/goals" element={<Goals />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        {children}
         <p className="disclaimer">
           This app is a personal training organizer. Targets are your own and are not an official
           firefighter hiring standard, and results here are not a CPAT score or certification.
@@ -120,24 +123,17 @@ function Shell() {
 
       {!needsSetup && (
         <nav className="bottomnav" aria-label="Main">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end>
-              <span className="nav-icon" aria-hidden="true">{n.icon}</span>
-              {n.label}
-            </NavLink>
-          ))}
+          <NavLinks pathname={pathname} withIcons />
         </nav>
       )}
     </div>
   )
 }
 
-export default function App() {
+export default function AppShell({ children }) {
   return (
     <DataProvider>
-      <HashRouter>
-        <Shell />
-      </HashRouter>
+      <Shell>{children}</Shell>
     </DataProvider>
   )
 }

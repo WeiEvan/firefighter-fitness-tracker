@@ -1,3 +1,5 @@
+'use client'
+
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatDate, formatValue } from '../lib/exercises.js'
 

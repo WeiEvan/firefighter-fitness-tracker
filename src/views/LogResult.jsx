@@ -1,13 +1,16 @@
+'use client'
+
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { useData } from '../App.jsx'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { useData } from '../components/AppShell.jsx'
 import { api } from '../lib/api.js'
 import { EXERCISE_BY_ID, formatValue } from '../lib/exercises.js'
 import ResultForm from '../components/ResultForm.jsx'
 
 export default function LogResult() {
   const { user, refresh } = useData()
-  const [params] = useSearchParams()
+  const params = useSearchParams()
   const [last, setLast] = useState(null)
   const [formKey, setFormKey] = useState(0)
   const preset = EXERCISE_BY_ID[params.get('exercise')] ? params.get('exercise') : undefined
@@ -27,7 +30,7 @@ export default function LogResult() {
       {last && (
         <div className="alert success">
           Saved {EXERCISE_BY_ID[last.exercise].name}: {formatValue(last.value, EXERCISE_BY_ID[last.exercise].unit)}.{' '}
-          <Link to="/">See your dashboard →</Link>
+          <Link href="/">See your dashboard →</Link>
         </div>
       )}
 

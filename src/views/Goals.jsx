@@ -1,12 +1,14 @@
+'use client'
+
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useData } from '../App.jsx'
+import { useRouter } from 'next/navigation'
+import { useData } from '../components/AppShell.jsx'
 import { api, isDemo } from '../lib/api.js'
 import { EXERCISES, formatValue, parseValue, unitLabel } from '../lib/exercises.js'
 
 export default function Goals() {
   const { user, profile, goals, refresh } = useData()
-  const navigate = useNavigate()
+  const router = useRouter()
   const isSetup = !profile || goals.length === 0
 
   const [name, setName] = useState(profile?.display_name ?? '')
@@ -46,7 +48,7 @@ export default function Goals() {
       await api.saveProfile(user.id, trimmed)
       await api.saveGoals(user.id, parsed)
       await refresh()
-      if (isSetup) navigate('/')
+      if (isSetup) router.push('/')
       else setSaved(true)
     } catch (err) {
       setSaveError(err.message)

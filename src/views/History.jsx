@@ -1,6 +1,8 @@
+'use client'
+
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { useData } from '../App.jsx'
+import Link from 'next/link'
+import { useData } from '../components/AppShell.jsx'
 import { api } from '../lib/api.js'
 import { EXERCISES, EXERCISE_BY_ID, exerciseStats, formatDate, formatValue } from '../lib/exercises.js'
 import ResultForm from '../components/ResultForm.jsx'
@@ -71,7 +73,7 @@ export default function History() {
       {rows.length === 0 ? (
         <div className="card empty">
           <p>No results yet{filter !== 'all' ? ` for ${EXERCISE_BY_ID[filter].name}` : ''}.</p>
-          <Link className="btn primary" to="/log">Log a result</Link>
+          <Link className="btn primary" href="/log">Log a result</Link>
         </div>
       ) : (
         <ul className="history-list">

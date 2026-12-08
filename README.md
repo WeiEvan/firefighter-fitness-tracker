@@ -18,7 +18,7 @@ MIS 325 project by Evan Weisheyer.
 
 ## Tech stack
 
-React 19 + Vite · React Router · Recharts · Supabase (Postgres + Auth + Row Level Security) · hosted on Vercel
+Next.js (App Router) + React 19 · Recharts · Supabase (Postgres + Auth + Row Level Security) · hosted on Vercel
 
 ## Run it locally
 
@@ -27,7 +27,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. Without a `.env.local` file it starts in demo mode.
+Open http://localhost:3000. Without a `.env.local` file it starts in demo mode.
 
 ## Connect Supabase (saves data to real accounts)
 
@@ -36,8 +36,8 @@ Open http://localhost:5173. Without a `.env.local` file it starts in demo mode.
 3. Open **Project Settings → API** and copy the **Project URL** and the **anon public** key.
 4. Copy `.env.example` to `.env.local` and paste them in:
    ```
-   VITE_SUPABASE_URL=https://xxxx.supabase.co
-   VITE_SUPABASE_ANON_KEY=eyJ...
+   NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
    ```
 5. Restart `npm run dev`. The sign-in screen now shows email/password sign-in.
 
@@ -45,18 +45,19 @@ Open http://localhost:5173. Without a `.env.local` file it starts in demo mode.
 
 ## Deploy to Vercel
 
-1. Import the GitHub repository in Vercel (framework preset: **Vite**; the defaults `npm run build` → `dist` are correct).
-2. Under **Settings → Environment Variables**, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then redeploy.
+1. Import the GitHub repository in Vercel (Vercel detects **Next.js** automatically; keep the default build settings).
+2. Under **Settings → Environment Variables**, add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, then redeploy.
 3. In Supabase, **Authentication → URL Configuration**, set the Site URL to your Vercel URL.
 
 ## Project structure
 
 ```
 src/
-  App.jsx                 data provider, routing, layout
+  app/                    Next.js routes: / (dashboard), /log, /history, /goals, root layout
+  components/AppShell.jsx data provider, sign-in gate, navigation
+  components/             ResultForm, ExerciseChart
+  views/                  AuthPage, Dashboard, LogResult, History, Goals
   lib/exercises.js        exercise definitions, formatting, stats, training-focus rules
   lib/api.js              Supabase data access + demo (localStorage) mode
-  pages/                  AuthPage, Dashboard, LogResult, History, Goals
-  components/             ResultForm, ExerciseChart
 supabase/schema.sql       database tables and security policies
 ```

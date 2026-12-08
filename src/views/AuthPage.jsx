@@ -1,3 +1,5 @@
+'use client'
+
 import { useState } from 'react'
 import { api, isDemo } from '../lib/api.js'
 
@@ -42,7 +44,7 @@ export default function AuthPage() {
     <div className="auth-wrap">
       <div className="auth-card card">
         <div className="auth-brand">
-          <img src="favicon.svg" alt="" width="48" height="48" />
+          <img src="/favicon.svg" alt="" width="48" height="48" />
           <h1>Firefighter Fitness Tracker</h1>
           <p className="muted">
             Log your two-mile run, push-ups, pull-ups and plank, set your own targets, and see which

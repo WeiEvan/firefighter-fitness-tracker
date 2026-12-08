@@ -1,10 +1,10 @@
-// Data layer. Uses Supabase when VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set,
+// Data layer. Uses Supabase when NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are set,
 // otherwise a "demo mode" that keeps data in this browser's localStorage.
 import { createClient } from '@supabase/supabase-js'
 import { EXERCISE_BY_ID } from './exercises.js'
 
-const url = import.meta.env.VITE_SUPABASE_URL
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
 export const isDemo = !(url && key)
 const supabase = isDemo ? null : createClient(url, key)

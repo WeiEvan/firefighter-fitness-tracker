@@ -1,3 +1,5 @@
+'use client'
+
 import { useState } from 'react'
 import { EXERCISES, EXERCISE_BY_ID, formatValue, parseValue, todayISO, unitLabel } from '../lib/exercises.js'
 
