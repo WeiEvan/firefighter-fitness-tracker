@@ -1,10 +1,11 @@
 node_modules
 dist
-.env
-.env.local
-.env.*.local
-*.log
-.DS_Store
 .next
 next-env.d.ts
 .vercel
+*.log
+.DS_Store
+
+# Secrets (keep the example file)
+.env*
+!.env.example
