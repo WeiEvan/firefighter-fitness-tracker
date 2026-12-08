@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useData } from '../components/AppShell.jsx'
 import { api } from '../lib/api.js'
-import { EXERCISE_BY_ID, formatValue } from '../lib/exercises.js'
+import { EXERCISE_BY_ID, resultAmount, resultName } from '../lib/exercises.js'
 import ResultForm from '../components/ResultForm.jsx'
 
 export default function LogResult() {
@@ -25,11 +25,14 @@ export default function LogResult() {
   return (
     <section>
       <h1 className="page-title">Log a result</h1>
-      <p className="muted lead">Record a workout result. You can fix or remove it later in History.</p>
+      <p className="muted lead">
+        Record a workout result, or choose <strong>Other…</strong> to log any workout in your own words.
+        You can fix or remove it later in History.
+      </p>
 
       {last && (
         <div className="alert success">
-          Saved {EXERCISE_BY_ID[last.exercise].name}: {formatValue(last.value, EXERCISE_BY_ID[last.exercise].unit)}.{' '}
+          Saved {resultName(last)}{resultAmount(last) ? `: ${resultAmount(last)}` : ''}.{' '}
           <Link href="/">See your dashboard →</Link>
         </div>
       )}

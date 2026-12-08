@@ -74,7 +74,8 @@ const remote = {
         exercise: r.exercise,
         result_date: r.result_date,
         value: r.value,
-        unit: EXERCISE_BY_ID[r.exercise].unit,
+        unit: r.unit,
+        custom_name: r.exercise === 'other' ? r.custom_name : null,
         notes: r.notes || null,
       }),
     )
@@ -87,7 +88,8 @@ const remote = {
           exercise: r.exercise,
           result_date: r.result_date,
           value: r.value,
-          unit: EXERCISE_BY_ID[r.exercise].unit,
+          unit: r.unit,
+          custom_name: r.exercise === 'other' ? r.custom_name : null,
           notes: r.notes || null,
         })
         .eq('id', id),
@@ -125,27 +127,40 @@ function sampleData() {
   // Twelve weeks of gradually improving results.
   const results = []
   const start = new Date()
-  start.setDate(start.getDate() - 7 * 11)
+  start.setDate(start.getDate() - 7 * 11 - 5)
   const base = { run_2mi: 16 * 60 + 30, pushups_2min: 28, pullups: 4, plank: 75 }
   const step = { run_2mi: -14, pushups_2min: 1.8, pullups: 0.5, plank: 7 }
-  for (let w = 0; w < 12; w++) {
+  const dayOffset = { run_2mi: 0, pushups_2min: 1, pullups: 3, plank: 3 } // spread across the week
+  const others = [
+    { custom_name: 'Stair climb', value: 20 * 60, unit: 'seconds', day: 5 },
+    { custom_name: 'Swim', value: 0.5, unit: 'miles', day: 5 },
+    { custom_name: 'Weighted vest hike', value: 3, unit: 'miles', day: 5 },
+    { custom_name: 'Yoga / mobility', value: null, unit: 'none', day: 2 },
+  ]
+  const at = (w, offset) => {
     const d = new Date(start)
-    d.setDate(d.getDate() + w * 7)
-    const date = d.toISOString().slice(0, 10)
+    d.setDate(d.getDate() + w * 7 + offset)
+    return d
+  }
+  const push = (d, row) =>
+    results.push({
+      id: uid(),
+      result_date: d.toISOString().slice(0, 10),
+      notes: null,
+      custom_name: null,
+      created_at: new Date(d.getTime() - 3600 * 1000 + 1000 * results.length).toISOString(),
+      ...row,
+    })
+
+  for (let w = 0; w < 12; w++) {
     for (const ex of Object.keys(base)) {
       if (ex === 'pullups' && w % 2 === 1) continue
       const wobble = (Math.sin(w * 1.7 + ex.length) * Math.abs(step[ex])) / 1.5
       const value = Math.max(1, Math.round(base[ex] + step[ex] * w + wobble))
-      results.push({
-        id: uid(),
-        exercise: ex,
-        result_date: date,
-        value,
-        unit: EXERCISE_BY_ID[ex].unit,
-        notes: null,
-        created_at: new Date(d.getTime() - 3600 * 1000 + 1000 * results.length).toISOString(),
-      })
+      push(at(w, dayOffset[ex]), { exercise: ex, value, unit: EXERCISE_BY_ID[ex].unit })
     }
+    const o = others[w % others.length]
+    push(at(w, o.day), { exercise: 'other', custom_name: o.custom_name, value: o.value, unit: o.unit })
   }
   return results
 }
@@ -215,14 +230,14 @@ const demo = {
   },
   async addResult(_userId, r) {
     const db = load()
-    db.results.push({ id: uid(), ...r, unit: EXERCISE_BY_ID[r.exercise].unit, notes: r.notes || null, created_at: new Date().toISOString() })
+    db.results.push({ id: uid(), ...r, custom_name: r.exercise === 'other' ? r.custom_name : null, notes: r.notes || null, created_at: new Date().toISOString() })
     save(db)
   },
   async updateResult(id, r) {
     const db = load()
     const row = db.results.find((x) => x.id === id)
     if (!row) throw new Error('Result not found.')
-    Object.assign(row, r, { unit: EXERCISE_BY_ID[r.exercise].unit, notes: r.notes || null })
+    Object.assign(row, r, { custom_name: r.exercise === 'other' ? r.custom_name : null, notes: r.notes || null })
     save(db)
   },
   async deleteResult(id) {

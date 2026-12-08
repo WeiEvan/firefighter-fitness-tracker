@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useData } from '../components/AppShell.jsx'
 import { EXERCISES, exerciseStats, formatDate, formatValue, trainingFocus } from '../lib/exercises.js'
 import ExerciseChart from '../components/ExerciseChart.jsx'
+import WorkoutCalendar from '../components/WorkoutCalendar.jsx'
 
 function describeGap(s) {
   if (!s.target) return 'No target set'
@@ -94,6 +95,8 @@ export default function Dashboard() {
       </div>
 
       <FocusCard focus={focus} />
+
+      <WorkoutCalendar results={results} />
 
       <div className="ex-grid">
         {stats.map((s) => {

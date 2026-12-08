@@ -39,7 +39,40 @@ export const EXERCISES = [
   },
 ]
 
-export const EXERCISE_BY_ID = Object.fromEntries(EXERCISES.map((e) => [e.id, e]))
+// "Other" is any workout the user names themselves (swim, stair climb, hike…).
+// It has no target and isn't part of the dashboard stats, but shows in History and the calendar.
+export const OTHER = {
+  id: 'other',
+  name: 'Other',
+  short: 'Other',
+  unit: null, // chosen per entry
+  better: null,
+}
+
+// Amount types an "Other" workout can be measured in.
+export const OTHER_UNITS = [
+  { id: 'none', label: 'Just log it' },
+  { id: 'seconds', label: 'Time (min:sec)' },
+  { id: 'reps', label: 'Reps' },
+  { id: 'miles', label: 'Miles' },
+]
+
+export const ALL_TYPES = [...EXERCISES, OTHER]
+export const EXERCISE_BY_ID = Object.fromEntries(ALL_TYPES.map((e) => [e.id, e]))
+
+/** The name to show for a result: the exercise name, or what the user typed for "Other". */
+export function resultName(r) {
+  return r.exercise === 'other' ? r.custom_name || 'Other workout' : EXERCISE_BY_ID[r.exercise]?.name ?? r.exercise
+}
+
+/** The amount to show for a result, with a unit word where it helps. Empty for "Just log it". */
+export function resultAmount(r) {
+  if (r.value == null || r.unit === 'none') return ''
+  const v = formatValue(Number(r.value), r.unit)
+  if (r.unit === 'reps') return `${v} reps`
+  if (r.unit === 'miles') return `${v} mi`
+  return v
+}
 
 // Prewritten, general training ideas used by the training-focus feature.
 export const SUGGESTIONS = {
@@ -69,6 +102,7 @@ export const SUGGESTIONS = {
 
 export function formatValue(value, unit) {
   if (value == null || Number.isNaN(value)) return '—'
+  if (unit === 'miles') return `${Math.round(value * 100) / 100}`
   if (unit === 'seconds') {
     const total = Math.round(value)
     const m = Math.floor(total / 60)
@@ -79,7 +113,9 @@ export function formatValue(value, unit) {
 }
 
 export function unitLabel(unit) {
-  return unit === 'seconds' ? 'min:sec' : 'reps'
+  if (unit === 'seconds') return 'min:sec'
+  if (unit === 'miles') return 'miles'
+  return 'reps'
 }
 
 /** Parses user input. Returns { value } or { error }. */
@@ -99,6 +135,14 @@ export function parseValue(raw, unit) {
     if (seconds <= 0) return { error: 'Time must be greater than zero.' }
     if (seconds > 4 * 3600) return { error: 'That time looks too long.' }
     return { value: seconds }
+  }
+
+  if (unit === 'miles') {
+    if (!/^\d*\.?\d+$/.test(text)) return { error: 'Enter miles as a number, e.g. 3 or 2.5.' }
+    const miles = Number(text)
+    if (miles <= 0) return { error: 'Distance must be greater than zero.' }
+    if (miles > 200) return { error: 'That distance looks too long.' }
+    return { value: miles }
   }
 
   if (!/^\d+$/.test(text)) return { error: 'Enter a whole number of repetitions.' }

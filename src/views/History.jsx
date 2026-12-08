@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useData } from '../components/AppShell.jsx'
 import { api } from '../lib/api.js'
-import { EXERCISES, EXERCISE_BY_ID, exerciseStats, formatDate, formatValue } from '../lib/exercises.js'
+import { ALL_TYPES, EXERCISES, EXERCISE_BY_ID, exerciseStats, formatDate, resultAmount, resultName } from '../lib/exercises.js'
 import ResultForm from '../components/ResultForm.jsx'
 
 export default function History() {
@@ -35,8 +35,8 @@ export default function History() {
   )
 
   async function remove(r) {
-    const ex = EXERCISE_BY_ID[r.exercise]
-    if (!confirm(`Delete ${ex.name} ${formatValue(Number(r.value), r.unit)} on ${formatDate(r.result_date)}?`)) return
+    const amount = resultAmount(r)
+    if (!confirm(`Delete ${resultName(r)}${amount ? ` ${amount}` : ''} on ${formatDate(r.result_date)}?`)) return
     setError('')
     try {
       await api.deleteResult(r.id)
@@ -61,7 +61,7 @@ export default function History() {
         <button className={`chip ${filter === 'all' ? 'active' : ''}`} aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>
           All
         </button>
-        {EXERCISES.map((ex) => (
+        {ALL_TYPES.map((ex) => (
           <button key={ex.id} className={`chip ${filter === ex.id ? 'active' : ''}`} aria-pressed={filter === ex.id} onClick={() => setFilter(ex.id)}>
             {ex.short}
           </button>
@@ -72,13 +72,12 @@ export default function History() {
 
       {rows.length === 0 ? (
         <div className="card empty">
-          <p>No results yet{filter !== 'all' ? ` for ${EXERCISE_BY_ID[filter].name}` : ''}.</p>
+          <p>No results yet{filter === 'other' ? ' for other workouts' : filter !== 'all' ? ` for ${EXERCISE_BY_ID[filter].name}` : ''}.</p>
           <Link className="btn primary" href="/log">Log a result</Link>
         </div>
       ) : (
         <ul className="history-list">
           {rows.map((r) => {
-            const ex = EXERCISE_BY_ID[r.exercise]
             if (editingId === r.id) {
               return (
                 <li key={r.id} className="card">
@@ -93,7 +92,8 @@ export default function History() {
                   <span className={`ex-dot ex-${r.exercise}`} aria-hidden="true" />
                   <div>
                     <div className="history-title">
-                      {ex.name}
+                      {resultName(r)}
+                      {r.exercise === 'other' && <span className="badge other">Other</span>}
                       {bestIds.has(r.id) && <span className="badge pb">Personal best</span>}
                     </div>
                     <div className="muted small">
@@ -103,8 +103,7 @@ export default function History() {
                   </div>
                 </div>
                 <div className="history-value">
-                  {formatValue(Number(r.value), r.unit)}
-                  <span className="muted small"> {r.unit === 'reps' ? 'reps' : ''}</span>
+                  {resultAmount(r) || <span className="muted small">Done ✓</span>}
                 </div>
                 <div className="history-actions">
                   <button className="btn ghost small" onClick={() => setEditingId(r.id)}>Edit</button>
