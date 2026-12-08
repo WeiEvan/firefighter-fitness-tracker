@@ -2,9 +2,45 @@
 
 import Link from 'next/link'
 import { useData } from '../components/AppShell.jsx'
-import { EXERCISES, exerciseStats, formatDate, formatValue, trainingFocus } from '../lib/exercises.js'
+import { EXERCISES, activityStats, exerciseStats, formatDate, formatValue, trainingFocus } from '../lib/exercises.js'
 import ExerciseChart from '../components/ExerciseChart.jsx'
 import WorkoutCalendar from '../components/WorkoutCalendar.jsx'
+import InstallPrompt from '../components/InstallPrompt.jsx'
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+/** Three tiles: weekly streak, this week's workouts, best streak. */
+function ConsistencyStrip({ activity: a }) {
+  let streakNote
+  if (a.streak === 0) streakNote = 'Log a workout to start one'
+  else if (!a.activeThisWeek) streakNote = 'Log one this week to keep it going'
+  else streakNote = 'Weeks in a row with a workout'
+
+  return (
+    <div className="stat-strip" aria-label="Consistency">
+      <div className={`card stat-tile ${a.streak > 0 ? 'hot' : ''}`}>
+        <div className="stat-label">Streak</div>
+        <div className="stat-big">
+          <span aria-hidden="true">{a.streak > 0 ? '🔥 ' : ''}</span>
+          {plural(a.streak, 'week')}
+        </div>
+        <div className="muted small">{streakNote}</div>
+      </div>
+      <div className="card stat-tile">
+        <div className="stat-label">This week</div>
+        <div className="stat-big">{plural(a.thisWeekWorkouts, 'workout')}</div>
+        <div className="muted small">
+          {a.thisWeekDays === 0 ? 'Nothing logged since Sunday' : `on ${plural(a.thisWeekDays, 'day')} since Sunday`}
+        </div>
+      </div>
+      <div className="card stat-tile">
+        <div className="stat-label">Best streak</div>
+        <div className="stat-big">{plural(a.bestStreak, 'week')}</div>
+        <div className="muted small">{a.bestStreak > 0 && a.streak === a.bestStreak ? 'You’re at your best!' : 'Your longest run'}</div>
+      </div>
+    </div>
+  )
+}
 
 function describeGap(s) {
   if (!s.target) return 'No target set'
@@ -79,6 +115,7 @@ export default function Dashboard() {
   const stats = EXERCISES.map((ex) => exerciseStats(ex, results, goals.find((g) => g.exercise === ex.id)))
   const focus = trainingFocus(stats)
   const met = stats.filter((s) => s.metTarget).length
+  const activity = activityStats(results)
 
   return (
     <section>
@@ -93,6 +130,10 @@ export default function Dashboard() {
         </div>
         <Link className="btn primary hide-sm" href="/log">+ Log result</Link>
       </div>
+
+      <InstallPrompt />
+
+      <ConsistencyStrip activity={activity} />
 
       <FocusCard focus={focus} />
 

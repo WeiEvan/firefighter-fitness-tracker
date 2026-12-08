@@ -244,3 +244,64 @@ export function trainingFocus(allStats) {
   const ideas = SUGGESTIONS[focus.ex.id]
   return { kind: 'focus', stats: focus, suggestion: ideas[week % ideas.length], others: ideas }
 }
+
+// ---------- consistency: streaks and weekly counts ----------
+
+const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const fromISO = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+/** ISO date of the Sunday that starts the week containing `iso` (matches the calendar). */
+export function weekStartISO(iso) {
+  const d = fromISO(iso)
+  d.setDate(d.getDate() - d.getDay())
+  return toISO(d)
+}
+
+function addDaysISO(iso, days) {
+  const d = fromISO(iso)
+  d.setDate(d.getDate() + days)
+  return toISO(d)
+}
+
+/**
+ * Weekly consistency stats (weeks run Sunday–Saturday).
+ * streak: consecutive weeks with at least one workout, counting back from this week —
+ * or from last week if nothing is logged yet this week, so the streak isn't "lost" mid-week.
+ */
+export function activityStats(results, today = todayISO()) {
+  const weeks = new Set(results.map((r) => weekStartISO(r.result_date)))
+  const thisWeek = weekStartISO(today)
+  const thisWeekResults = results.filter((r) => weekStartISO(r.result_date) === thisWeek && r.result_date <= today)
+  const thisWeekDays = new Set(thisWeekResults.map((r) => r.result_date)).size
+
+  let streak = 0
+  let cursor = weeks.has(thisWeek) ? thisWeek : addDaysISO(thisWeek, -7)
+  while (weeks.has(cursor)) {
+    streak++
+    cursor = addDaysISO(cursor, -7)
+  }
+
+  // Longest run of consecutive active weeks ever.
+  let best = 0
+  for (const w of weeks) {
+    if (weeks.has(addDaysISO(w, -7))) continue // only count from the start of each run
+    let len = 0
+    let c = w
+    while (weeks.has(c)) {
+      len++
+      c = addDaysISO(c, 7)
+    }
+    best = Math.max(best, len)
+  }
+
+  return {
+    streak,
+    bestStreak: best,
+    activeThisWeek: weeks.has(thisWeek),
+    thisWeekWorkouts: thisWeekResults.length,
+    thisWeekDays,
+  }
+}

@@ -36,6 +36,17 @@ const remote = {
   async signOut() {
     await supabase.auth.signOut()
   },
+  /** Emails a reset link that opens /reset-password, signed in for that one purpose. */
+  async requestPasswordReset(email) {
+    unwrap(
+      await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      }),
+    )
+  },
+  async updatePassword(password) {
+    unwrap(await supabase.auth.updateUser({ password }))
+  },
 
   async getProfile(userId) {
     return unwrap(await supabase.from('profiles').select('*').eq('id', userId).maybeSingle())

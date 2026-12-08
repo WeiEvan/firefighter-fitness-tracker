@@ -81,7 +81,7 @@ em { font-style: normal; }
 .topnav a { padding: 8px 12px; border-radius: 8px; }
 .topnav a:hover { background: var(--surface-2); color: var(--text); }
 .topnav a.active { color: var(--accent); background: var(--accent-soft); }
-.account { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.account { margin-left: auto; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 
 .bottomnav {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
@@ -288,3 +288,29 @@ details ul { margin: 8px 0 0; padding-left: 20px; }
 .cal-day-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .cal-day-list li { display: flex; align-items: center; gap: 2px; }
 .cal-day-name { font-weight: 600; margin-right: auto; }
+
+/* ---------- password reset ---------- */
+.label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.link-btn { font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.auth-card .spinner { margin: 12px auto; }
+
+/* ---------- consistency strip ---------- */
+.stat-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.stat-tile { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stat-tile.hot { border-color: #f59e0b; background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), transparent 70%), var(--surface); }
+.stat-big { font-size: 1.3rem; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+  .stat-strip { gap: 8px; }
+  .stat-tile { padding: 10px; }
+  .stat-big { font-size: 1.05rem; }
+  .stat-tile .small { font-size: 0.75rem; }
+}
+
+/* ---------- install prompt ---------- */
+.install-card { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 12px 14px; }
+.install-card img { border-radius: 10px; flex: none; }
+.install-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.install-actions { display: flex; gap: 4px; align-items: center; }
+
+/* Installed app on iPhone: keep the header clear of the status bar */
+.topbar { padding-top: calc(10px + env(safe-area-inset-top)); }

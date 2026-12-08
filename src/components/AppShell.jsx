@@ -78,12 +78,16 @@ function Shell({ children }) {
   const { user, profile, goals, loading, error } = useData()
   const pathname = usePathname()
   const router = useRouter()
+  const isResetPage = pathname === '/reset-password'
   const needsSetup = Boolean(user) && !loading && (!profile || goals.length === 0)
 
   // New users set a name and targets first.
   useEffect(() => {
-    if (needsSetup && pathname !== '/goals') router.replace('/goals')
-  }, [needsSetup, pathname, router])
+    if (needsSetup && pathname !== '/goals' && !isResetPage) router.replace('/goals')
+  }, [needsSetup, pathname, router, isResetPage])
+
+  // The password-reset page handles its own signed-in / signed-out states.
+  if (isResetPage) return children
 
   if (user === undefined || loading || (needsSetup && pathname !== '/goals')) {
     return <div className="center-screen"><div className="spinner" aria-label="Loading" /></div>

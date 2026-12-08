@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useData } from '../components/AppShell.jsx'
 import { api, isDemo } from '../lib/api.js'
@@ -97,6 +98,16 @@ export default function Goals() {
           </button>
         </div>
       </form>
+
+      {!isDemo && !isSetup && (
+        <div className="card stack muted-card">
+          <h2 className="h3">Account</h2>
+          <p className="muted">Signed in as {user.email}</p>
+          <div className="row">
+            <Link className="btn" href="/reset-password">Change password</Link>
+          </div>
+        </div>
+      )}
 
       {isDemo && !isSetup && (
         <div className="card stack muted-card">

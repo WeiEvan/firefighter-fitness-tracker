@@ -13,6 +13,9 @@ MIS 325 project by Evan Weisheyer.
 - **Log results**: exercise, date, score, optional notes
 - **Other workouts**: choose "Other…" and type what you did (swim, stair climb, hose drag…), optionally with a time, reps or miles
 - **Workout calendar**: a month view on the dashboard where each day is filled with the color of the workouts done that day (split colors for several types); tap a day to see what you did
+- **Forgot / change password**: emailed reset link, plus "Change password" on the Goals page
+- **Install as a phone app**: web app manifest and icons, with an "Add to home screen" prompt on the dashboard
+- **Streaks**: weekly workout streak, this week's workouts and best streak on the dashboard
 - **History**: filter by exercise, edit typos, delete duplicates, personal bests marked
 - **Dashboard**: latest score, personal best, target, progress bar, improvement since the first entry and a chart per exercise. Lower run times count as better; for the others, higher is better.
 - **Training focus**: finds the below-target exercise with the biggest percentage gap and shows a prewritten general workout idea. If an exercise has no result yet, it asks you to log one rather than guessing.

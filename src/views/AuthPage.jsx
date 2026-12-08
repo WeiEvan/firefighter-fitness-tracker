@@ -16,10 +16,14 @@ export default function AuthPage() {
     setError('')
     setMessage('')
     if (!/^\S+@\S+\.\S+$/.test(email)) return setError('Enter a valid email address.')
-    if (password.length < 6) return setError('Password must be at least 6 characters.')
+    if (mode !== 'forgot' && password.length < 6) return setError('Password must be at least 6 characters.')
     setBusy(true)
     try {
-      if (mode === 'signup') {
+      if (mode === 'forgot') {
+        await api.requestPasswordReset(email.trim())
+        // Same message whether or not the email has an account, so accounts can't be guessed.
+        setMessage('If an account uses that email, a reset link is on its way. Check your inbox (and spam folder).')
+      } else if (mode === 'signup') {
         const { needsConfirmation } = await api.signUp(email, password)
         if (needsConfirmation) {
           setMessage('Account created. Check your email to confirm it, then sign in.')
@@ -33,6 +37,12 @@ export default function AuthPage() {
     } finally {
       setBusy(false)
     }
+  }
+
+  function switchMode(next) {
+    setMode(next)
+    setError('')
+    setMessage('')
   }
 
   async function startDemo(withSampleData) {
@@ -66,34 +76,55 @@ export default function AuthPage() {
           </div>
         ) : (
           <form className="stack" onSubmit={submit} noValidate>
-            <div className="tabs" role="tablist">
-              <button type="button" role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'active' : ''} onClick={() => setMode('signin')}>
-                Sign in
-              </button>
-              <button type="button" role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')}>
-                Create account
-              </button>
-            </div>
+            {mode === 'forgot' ? (
+              <div>
+                <h2 className="h3">Reset your password</h2>
+                <p className="muted small">Enter your account email and we’ll send you a link to choose a new password.</p>
+              </div>
+            ) : (
+              <div className="tabs" role="tablist">
+                <button type="button" role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'active' : ''} onClick={() => switchMode('signin')}>
+                  Sign in
+                </button>
+                <button type="button" role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'active' : ''} onClick={() => switchMode('signup')}>
+                  Create account
+                </button>
+              </div>
+            )}
             <label className="field">
               <span>Email</span>
               <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
             </label>
-            <label className="field">
-              <span>Password</span>
-              <input
-                type="password"
-                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={6}
-              />
-            </label>
+            {mode !== 'forgot' && (
+              <label className="field">
+                <span className="label-row">
+                  Password
+                  {mode === 'signin' && (
+                    <button type="button" className="link-btn" onClick={() => switchMode('forgot')}>
+                      Forgot password?
+                    </button>
+                  )}
+                </span>
+                <input
+                  type="password"
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={6}
+                />
+              </label>
+            )}
             {error && <div className="alert error" role="alert">{error}</div>}
             {message && <div className="alert success">{message}</div>}
             <button className="btn primary" type="submit" disabled={busy}>
-              {busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Sign in'}
+              {busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : 'Sign in'}
             </button>
+            {mode === 'forgot' && (
+              <button type="button" className="btn ghost" onClick={() => switchMode('signin')}>
+                ← Back to sign in
+              </button>
+            )}
           </form>
         )}
       </div>
