@@ -45,6 +45,11 @@ create table if not exists public.results (
 create index if not exists results_user_exercise_date_idx
   on public.results (user_id, exercise, result_date);
 
+-- Table access for signed-in users (newer Supabase projects don't grant this automatically).
+-- Row Level Security below still limits each user to their own rows. Signed-out visitors get nothing.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.profiles, public.goals, public.results to authenticated;
+
 -- Row Level Security ---------------------------------------------------------
 alter table public.profiles enable row level security;
 alter table public.goals    enable row level security;
